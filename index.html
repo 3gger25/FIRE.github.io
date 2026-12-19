@@ -222,6 +222,52 @@
             scroll-margin-top: 20px;
         }
 
+        .video-player {
+            max-width: 860px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--surface);
+        }
+
+        .video-player video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #101816;
+            object-fit: contain;
+        }
+
+        .video-player:fullscreen {
+            display: grid;
+            align-content: center;
+            max-width: none;
+            padding: 24px;
+            background: #101816;
+        }
+
+        .video-player:fullscreen video {
+            max-height: calc(100vh - 100px);
+        }
+
+        .video-player-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .video-player-actions button {
+            grid-column: auto;
+        }
+
+        .video-player-status {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
         .section-heading {
             display: flex;
             flex-wrap: wrap;
@@ -649,6 +695,10 @@
         <span>Devlog</span>
         <div class="liquid"></div>
     </a>
+    <a href="#videos" class="water-btn">
+        <span>Videos</span>
+        <div class="liquid"></div>
+    </a>
     <a href="#about" class="water-btn">
         <span>About</span>
         <div class="liquid"></div>
@@ -690,6 +740,21 @@
                 <blockquote>“Coded by ME dw”</blockquote>
                 <cite>—ME</cite>
             </aside>
+        </section>
+
+        <section class="content-section" id="videos" aria-labelledby="videos-title">
+            <p class="section-kicker">watch</p>
+            <h2 id="videos-title">Videos</h2>
+            <div class="video-player" id="video-player">
+                <video id="stash-video" controls playsinline preload="metadata">
+                    <source src="videos/Screen_Recording_20261219_003125_Roblox.mp4" type="video/mp4">
+                    Your browser does not support HTML video.
+                </video>
+                <div class="video-player-actions">
+                    <button id="video-fullscreen" type="button" aria-label="View video full screen">View full screen</button>
+                    <p class="video-player-status" id="video-player-status" aria-live="polite"></p>
+                </div>
+            </div>
         </section>
 
         <section class="content-section" id="devlog" aria-labelledby="devlog-title">
@@ -857,6 +922,36 @@
         <p>Im not finna lie to you i prob broke sum up in here</p>
     </footer>
     <script>
+        const videoPlayer = document.querySelector("#video-player");
+        const fullscreenButton = document.querySelector("#video-fullscreen");
+        const videoPlayerStatus = document.querySelector("#video-player-status");
+
+        if (videoPlayer && fullscreenButton && videoPlayerStatus) {
+            document.addEventListener("fullscreenchange", () => {
+                const isFullscreen = document.fullscreenElement === videoPlayer;
+                fullscreenButton.textContent = isFullscreen ? "Exit full screen" : "View full screen";
+                fullscreenButton.setAttribute(
+                    "aria-label",
+                    isFullscreen ? "Exit full screen" : "View video full screen"
+                );
+            });
+
+            fullscreenButton.addEventListener("click", async () => {
+                try {
+                    if (document.fullscreenElement) {
+                        await document.exitFullscreen();
+                    } else if (videoPlayer.requestFullscreen) {
+                        await videoPlayer.requestFullscreen();
+                    } else {
+                        videoPlayerStatus.textContent = "Full-screen mode isn't supported here. Use the video player's controls instead.";
+                    }
+                } catch (error) {
+                    console.error("Unable to change video full-screen mode.", error);
+                    videoPlayerStatus.textContent = "Full-screen mode couldn't be started. Use the video player's controls instead.";
+                }
+            });
+        }
+
         const devlog = document.querySelector("#devlog");
         const dripEntries = document.querySelectorAll(".status-block");
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
